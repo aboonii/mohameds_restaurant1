@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel – Mohamed's Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#BFA26A;--gold2:#D4B97A;
+  --bg:#0F0E09;--sidebar:#161309;--surface:#1E1A0F;--surface2:#252018;
+  --border:rgba(191,162,106,0.15);--border2:rgba(191,162,106,0.28);
+  --text:#F0E6CC;--muted:#8A7D60;--dim:#5A5040;
+  --green:#4CAF50;--red:#E8705A;--orange:#F5A623;--blue:#5B9BD5;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+/* LOGIN */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;width:100%;background:var(--bg);}
+.login-box{background:var(--surface);border:1px solid var(--border2);padding:3rem;width:100%;max-width:420px;text-align:center;}
+.login-logo{font-size:1.6rem;color:var(--gold);margin-bottom:0.3rem;letter-spacing:1px;}
+.login-sub{font-size:0.75rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:2.5rem;}
+.login-field{text-align:left;margin-bottom:1.2rem;}
+.login-field label{font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;}
+.login-field input{width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:12px 14px;font-family:'Inter',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+.login-field input:focus{border-color:var(--gold);}
+.login-btn{width:100%;background:var(--gold);color:#0F0E09;padding:14px;border:none;font-family:'Inter',sans-serif;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:background 0.2s;margin-top:0.5rem;}
+.login-btn:hover{background:var(--gold2);}
+.login-err{color:var(--red);font-size:0.8rem;margin-top:0.8rem;display:none;}
+
+/* MAIN LAYOUT */
+#appScreen{display:none;width:100%;min-height:100vh;}
+.sidebar{width:240px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.sidebar-logo{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--border);}
+.sidebar-logo-name{font-size:1.1rem;color:var(--gold);font-weight:600;letter-spacing:1px;}
+.sidebar-logo-sub{font-size:0.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.5rem;cursor:pointer;transition:all 0.2s;color:var(--muted);font-size:0.85rem;border-left:2px solid transparent;}
+.nav-item:hover{color:var(--text);background:rgba(191,162,106,0.05);}
+.nav-item.active{color:var(--gold);background:rgba(191,162,106,0.08);border-left-color:var(--gold);}
+.nav-icon{font-size:1.1rem;width:20px;text-align:center;}
+.sidebar-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);}
+.logout-btn{width:100%;background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px;font-family:'Inter',sans-serif;font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+.main{margin-left:240px;flex:1;padding:2rem;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+.topbar-title{font-size:1.4rem;font-weight:600;color:var(--text);}
+.topbar-sub{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:1rem;}
+.topbar-date{font-size:0.78rem;color:var(--muted);}
+.admin-badge{background:rgba(191,162,106,0.12);border:1px solid var(--border2);color:var(--gold);padding:6px 14px;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);padding:1.5rem;}
+.stat-card-label{font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;}
+.stat-card-val{font-size:2rem;font-weight:700;color:var(--text);line-height:1;}
+.stat-card-val.gold{color:var(--gold);}
+.stat-card-val.green{color:var(--green);}
+.stat-card-val.orange{color:var(--orange);}
+.stat-card-val.red{color:var(--red);}
+.stat-card-change{font-size:0.72rem;color:var(--muted);margin-top:0.4rem;}
+
+/* TABLE */
+.panel{background:var(--surface);border:1px solid var(--border);margin-bottom:2rem;}
+.panel-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.panel-title{font-size:0.9rem;font-weight:600;color:var(--text);}
+.panel-actions{display:flex;gap:0.7rem;flex-wrap:wrap;align-items:center;}
+.search-box{background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:7px 12px;font-family:'Inter',sans-serif;font-size:0.8rem;outline:none;width:200px;}
+.search-box:focus{border-color:var(--gold);}
+.filter-select{background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:7px 12px;font-family:'Inter',sans-serif;font-size:0.8rem;outline:none;-webkit-appearance:none;cursor:pointer;}
+.filter-select option{background:#1E1A0F;}
+.btn-sm{padding:7px 14px;font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;transition:all 0.2s;}
+.btn-gold{background:var(--gold);color:#0F0E09;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+th{padding:0.75rem 1.2rem;text-align:left;font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap;}
+td{padding:1rem 1.2rem;border-bottom:1px solid rgba(191,162,106,0.06);vertical-align:middle;color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(191,162,106,0.03);}
+.badge{display:inline-block;padding:3px 10px;font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;font-weight:600;border-radius:2px;}
+.badge-pending{background:rgba(245,166,35,0.15);color:var(--orange);border:1px solid rgba(245,166,35,0.3);}
+.badge-confirmed{background:rgba(76,175,80,0.15);color:var(--green);border:1px solid rgba(76,175,80,0.3);}
+.badge-cancelled{background:rgba(232,112,90,0.15);color:var(--red);border:1px solid rgba(232,112,90,0.3);}
+.badge-seated{background:rgba(91,155,213,0.15);color:var(--blue);border:1px solid rgba(91,155,213,0.3);}
+.action-btns{display:flex;gap:0.4rem;}
+.action-btn{padding:4px 10px;font-size:0.68rem;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;transition:all 0.2s;letter-spacing:0.5px;}
+.ab-confirm{background:rgba(76,175,80,0.15);color:var(--green);border:1px solid rgba(76,175,80,0.3);}
+.ab-confirm:hover{background:rgba(76,175,80,0.3);}
+.ab-cancel{background:rgba(232,112,90,0.15);color:var(--red);border:1px solid rgba(232,112,90,0.3);}
+.ab-cancel:hover{background:rgba(232,112,90,0.3);}
+.ab-seated{background:rgba(91,155,213,0.15);color:var(--blue);border:1px solid rgba(91,155,213,0.3);}
+.ab-seated:hover{background:rgba(91,155,213,0.3);}
+.ab-del{background:rgba(191,162,106,0.08);color:var(--dim);border:1px solid var(--border);}
+.ab-del:hover{background:rgba(232,112,90,0.15);color:var(--red);border-color:rgba(232,112,90,0.3);}
+.empty-row td{text-align:center;color:var(--muted);padding:3rem;font-size:0.85rem;}
+
+/* DETAIL MODAL */
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:500;align-items:center;justify-content:center;padding:1rem;}
+.detail-overlay.open{display:flex;}
+.detail-box{background:var(--surface);border:1px solid var(--border2);max-width:480px;width:100%;padding:2rem;position:relative;max-height:90vh;overflow-y:auto;}
+.detail-box h3{font-size:1.1rem;font-weight:600;margin-bottom:1.5rem;color:var(--gold);}
+.detail-row{display:flex;gap:1rem;margin-bottom:0.8rem;font-size:0.85rem;}
+.detail-row .dl{color:var(--muted);width:110px;flex-shrink:0;font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;padding-top:1px;}
+.detail-row .dv{color:var(--text);flex:1;}
+.detail-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;}
+.detail-notes{background:rgba(191,162,106,0.06);border:1px solid var(--border);padding:0.8rem;font-size:0.82rem;color:var(--muted);margin-top:0.5rem;line-height:1.6;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface2);border:1px solid var(--border2);padding:1rem 1.5rem;font-size:0.85rem;color:var(--text);z-index:9999;transform:translateY(100px);opacity:0;transition:all 0.3s;border-left:3px solid var(--gold);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* TABS */
+.page{display:none;}
+.page.active{display:block;}
+.section-divider{height:1px;background:var(--border);margin:2rem 0;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+/* DASHBOARD CHART */
+.mini-bars{display:flex;align-items:flex-end;gap:6px;height:80px;padding-top:8px;}
+.mini-bar{flex:1;background:var(--gold);opacity:0.7;border-radius:1px;transition:opacity 0.2s;min-height:4px;}
+.mini-bar:hover{opacity:1;}
+.mini-bar-labels{display:flex;gap:6px;margin-top:6px;}
+.mini-bar-label{flex:1;text-align:center;font-size:0.6rem;color:var(--muted);}
+
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.stats-grid{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">Mohamed's</div>
+    <div class="login-sub">Admin Panel</div>
+    <div class="login-field"><label>Username</label><input type="text" id="loginUser" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="loginErr">Invalid username or password.</div>
+    <p style="margin-top:1.5rem;font-size:0.72rem;color:var(--dim);">Username: <strong style="color:var(--muted)">admin</strong> &nbsp;|&nbsp; Password: <strong style="color:var(--muted)">mohamed2024</strong></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-name">Mohamed's</div>
+      <div class="sidebar-logo-sub">Admin Dashboard</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('reservations',this)"><span class="nav-icon">📅</span> Reservations</div>
+      <div class="nav-item" onclick="showPage('today',this)"><span class="nav-icon">🍽</span> Today's Bookings</div>
+      <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.7rem;color:var(--muted);margin-bottom:0.7rem;">Logged in as <strong style="color:var(--gold)">Mohamed</strong></div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="topbar">
+        <div><div class="topbar-title">Dashboard</div><div class="topbar-sub" id="dashDate"></div></div>
+        <div class="topbar-right"><div class="topbar-date" id="dashTime"></div><div class="admin-badge">Admin</div></div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Reservations This Week</div></div>
+          <div style="padding:1.2rem 1.5rem;">
+            <div class="mini-bars" id="weekBars"></div>
+            <div class="mini-bar-labels" id="weekLabels"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Status Breakdown</div></div>
+          <div style="padding:1.2rem 1.5rem;" id="statusBreakdown"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Recent Reservations</div><a href="#" onclick="showPage('reservations',document.querySelector('.nav-item:nth-child(2)'));return false;" style="font-size:0.75rem;color:var(--gold);text-decoration:none;">View all →</a></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Date</th><th>Time</th><th>Guests</th><th>Status</th></tr></thead><tbody id="recentTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- RESERVATIONS -->
+    <div id="page-reservations" class="page">
+      <div class="topbar">
+        <div><div class="topbar-title">All Reservations</div><div class="topbar-sub">Manage and update booking statuses</div></div>
+        <div class="topbar-right">
+          <button class="btn-sm btn-gold" onclick="exportCSV()">⬇ Export CSV</button>
+          <button class="btn-sm btn-outline" onclick="clearAll()">🗑 Clear All</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="resCount">All Reservations</div>
+          <div class="panel-actions">
+            <input class="search-box" type="text" placeholder="Search name, phone..." id="searchBox" oninput="renderTable()">
+            <select class="filter-select" id="statusFilter" onchange="renderTable()">
+              <option value="">All Status</option>
+              <option>Pending</option><option>Confirmed</option><option>Seated</option><option>Cancelled</option>
+            </select>
+            <select class="filter-select" id="dateFilter" onchange="renderTable()">
+              <option value="">All Dates</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Date</th><th>Time</th><th>Guests</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="resTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TODAY -->
+    <div id="page-today" class="page">
+      <div class="topbar">
+        <div><div class="topbar-title">Today's Bookings</div><div class="topbar-sub" id="todayDateLabel"></div></div>
+      </div>
+      <div class="stats-grid" id="todayStats"></div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Today's Reservations</div></div>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Time</th><th>Guests</th><th>Phone</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead><tbody id="todayTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page">
+      <div class="topbar"><div><div class="topbar-title">Settings</div><div class="topbar-sub">Restaurant & account configuration</div></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Restaurant Info</div></div>
+          <div style="padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
+            <div class="login-field"><label>Restaurant Name</label><input type="text" value="Mohamed's Cafe & Restaurant" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <div class="login-field"><label>Owner</label><input type="text" value="Mohamed" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <div class="login-field"><label>Phone</label><input type="tel" value="0799 307 756" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <div class="login-field"><label>Email</label><input type="email" value="mohamedmakaran120@gmail.com" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <div class="login-field"><label>Location</label><input type="text" value="Nairobi, Kenya" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <button class="btn-sm btn-gold" onclick="showToast('Settings saved!')">Save Changes</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Admin Account</div></div>
+          <div style="padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
+            <div class="login-field"><label>Username</label><input type="text" value="admin" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <div class="login-field"><label>New Password</label><input type="password" placeholder="Enter new password" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <div class="login-field"><label>Confirm Password</label><input type="password" placeholder="Confirm new password" style="width:100%;background:rgba(191,162,106,0.06);border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;"></div>
+            <button class="btn-sm btn-gold" onclick="showToast('Password updated!')">Update Password</button>
+            <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:0.5rem;">
+              <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.8rem;letter-spacing:1px;text-transform:uppercase;">Danger Zone</div>
+              <button class="btn-sm" style="background:rgba(232,112,90,0.1);border:1px solid rgba(232,112,90,0.3);color:var(--red);cursor:pointer;" onclick="if(confirm('Delete ALL reservations? This cannot be undone.')){localStorage.removeItem('mohameds_reservations');showToast('All reservations deleted.');renderAll();}">Delete All Reservation Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-header"><div class="panel-title">Quick Links</div></div>
+        <div style="padding:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+          <a href="mohameds_restaurant.html" target="_blank" class="btn-sm btn-gold" style="text-decoration:none;">🌐 View Website</a>
+          <button class="btn-sm btn-outline" onclick="exportCSV()">⬇ Export All Reservations CSV</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-box">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <h3 id="detailTitle">Reservation Details</h3>
+    <div id="detailContent"></div>
+    <div style="display:flex;gap:0.7rem;margin-top:1.5rem;flex-wrap:wrap;" id="detailActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+function getData(){return JSON.parse(localStorage.getItem('mohameds_reservations')||'[]');}
+function setData(d){localStorage.setItem('mohameds_reservations',JSON.stringify(d));}
+
+// Seed demo data if empty
+function seedDemo(){
+  if(getData().length>0)return;
+  const demos=[
+    {id:'RES-001',name:'James Mwangi',phone:'0712345678',email:'james@email.com',date:today(),time:'7:00 PM',guests:'2 Guests',notes:'Anniversary dinner, please prepare a small cake.',status:'Confirmed',createdAt:new Date().toISOString()},
+    {id:'RES-002',name:'Amina Hassan',phone:'0722345679',email:'amina@email.com',date:today(),time:'8:00 PM',guests:'4 Guests',notes:'',status:'Pending',createdAt:new Date().toISOString()},
+    {id:'RES-003',name:'David Ochieng',phone:'0733456780',email:'david@email.com',date:today(),time:'1:00 PM',guests:'3–4 Guests',notes:'Window seat preferred.',status:'Seated',createdAt:new Date().toISOString()},
+    {id:'RES-004',name:'Fatuma Ali',phone:'0744567891',email:'fatuma@email.com',date:addDays(1),time:'7:00 PM',guests:'2 Guests',notes:'Vegetarian options needed.',status:'Pending',createdAt:new Date().toISOString()},
+    {id:'RES-005',name:'Peter Kamau',phone:'0755678902',email:'peter@email.com',date:addDays(1),time:'8:00 PM',guests:'5–8 Guests',notes:'Birthday party for 6.',status:'Confirmed',createdAt:new Date().toISOString()},
+    {id:'RES-006',name:'Grace Njeri',phone:'0766789013',email:'grace@email.com',date:addDays(-1),time:'12:00 PM',guests:'1 Guest',notes:'',status:'Cancelled',createdAt:new Date().toISOString()},
+    {id:'RES-007',name:'Hassan Omar',phone:'0777890124',email:'hassan@email.com',date:addDays(-1),time:'2:00 PM',guests:'2 Guests',notes:'Halal only please.',status:'Confirmed',createdAt:new Date().toISOString()},
+  ];
+  setData(demos);
+}
+
+function today(){return new Date().toISOString().split('T')[0];}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];}
+function fmtDate(d){if(!d)return'—';const p=d.split('-');return `${p[2]}/${p[1]}/${p[0]}`;}
+
+// ── AUTH ──
+function doLogin(){
+  const u=document.getElementById('loginUser').value;
+  const p=document.getElementById('loginPass').value;
+  if(u==='admin'&&p==='mohamed2024'){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('appScreen').style.display='flex';
+    seedDemo();renderAll();startClock();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+  }
+}
+function doLogout(){document.getElementById('appScreen').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('loginPass').value='';}
+
+// ── NAVIGATION ──
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  renderAll();
+}
+
+// ── CLOCK ──
+function startClock(){
+  function tick(){
+    const now=new Date();
+    document.getElementById('dashTime').textContent=now.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('dashDate').textContent='Welcome back, Mohamed · '+now.toLocaleDateString('en-KE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    document.getElementById('todayDateLabel').textContent='Reservations for '+now.toLocaleDateString('en-KE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  }
+  tick();setInterval(tick,1000);
+}
+
+// ── RENDER ALL ──
+function renderAll(){renderDashboard();renderTable();renderToday();populateDateFilter();}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const data=getData();
+  const t=today();
+  const todayRes=data.filter(r=>r.date===t);
+  const pending=data.filter(r=>r.status==='Pending').length;
+  const confirmed=data.filter(r=>r.status==='Confirmed').length;
+  const totalGuests=todayRes.reduce((a,r)=>{const n=parseInt(r.guests)||2;return a+n;},0);
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-card-label">Total Reservations</div><div class="stat-card-val gold">${data.length}</div><div class="stat-card-change">All time</div></div>
+    <div class="stat-card"><div class="stat-card-label">Today's Bookings</div><div class="stat-card-val">${todayRes.length}</div><div class="stat-card-change">${today()}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Pending Approval</div><div class="stat-card-val orange">${pending}</div><div class="stat-card-change">Awaiting confirmation</div></div>
+    <div class="stat-card"><div class="stat-card-label">Confirmed Today</div><div class="stat-card-val green">${confirmed}</div><div class="stat-card-change">Ready to seat</div></div>
+  `;
+
+  // Week bars
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const now=new Date();
+  const dayOfWeek=now.getDay();
+  const weekCounts=days.map((_,i)=>{
+    const d=new Date(now);
+    d.setDate(now.getDate()-(dayOfWeek===0?6:dayOfWeek-1)+i);
+    const ds=d.toISOString().split('T')[0];
+    return data.filter(r=>r.date===ds).length;
+  });
+  const maxCount=Math.max(...weekCounts,1);
+  document.getElementById('weekBars').innerHTML=weekCounts.map(c=>`<div class="mini-bar" style="height:${Math.max(4,(c/maxCount)*80)}px;" title="${c} reservations"></div>`).join('');
+  document.getElementById('weekLabels').innerHTML=days.map(d=>`<div class="mini-bar-label">${d}</div>`).join('');
+
+  // Status breakdown
+  const statuses=['Pending','Confirmed','Seated','Cancelled'];
+  const colors={'Pending':orange,'Confirmed':green,'Seated':blue,'Cancelled':red};
+  function orange(n){return`<span style="color:var(--orange)">${n}</span>`;}
+  function green(n){return`<span style="color:var(--green)">${n}</span>`;}
+  function blue(n){return`<span style="color:var(--blue)">${n}</span>`;}
+  function red(n){return`<span style="color:var(--red)">${n}</span>`;}
+  document.getElementById('statusBreakdown').innerHTML=statuses.map(s=>{
+    const count=data.filter(r=>r.status===s).length;
+    const pct=data.length?Math.round((count/data.length)*100):0;
+    const colFn={'Pending':orange,'Confirmed':green,'Seated':blue,'Cancelled':red}[s];
+    return `<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+      <div style="font-size:0.75rem;color:var(--muted);width:70px;">${s}</div>
+      <div style="flex:1;height:6px;background:rgba(191,162,106,0.1);border-radius:3px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--${ {Pending:'orange',Confirmed:'green',Seated:'blue',Cancelled:'red'}[s] });border-radius:3px;"></div></div>
+      <div style="font-size:0.8rem;font-weight:600;width:24px;text-align:right;">${count}</div>
+    </div>`;
+  }).join('');
+
+  // Recent 5
+  const recent=data.slice(-5).reverse();
+  document.getElementById('recentTable').innerHTML=recent.length?recent.map(r=>`<tr><td style="color:var(--muted);font-size:0.75rem;">${r.id}</td><td>${r.name}</td><td>${fmtDate(r.date)}</td><td>${r.time}</td><td>${r.guests}</td><td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td></tr>`).join(''):`<tr class="empty-row"><td colspan="6">No reservations yet</td></tr>`;
+}
+
+// ── RESERVATIONS TABLE ──
+function renderTable(){
+  const data=getData();
+  const search=document.getElementById('searchBox')?.value.toLowerCase()||'';
+  const statusF=document.getElementById('statusFilter')?.value||'';
+  const dateF=document.getElementById('dateFilter')?.value||'';
+  let filtered=data.filter(r=>{
+    const matchSearch=!search||(r.name.toLowerCase().includes(search)||r.phone.includes(search)||r.email.toLowerCase().includes(search)||r.id.toLowerCase().includes(search));
+    const matchStatus=!statusF||r.status===statusF;
+    const matchDate=!dateF||r.date===dateF;
+    return matchSearch&&matchStatus&&matchDate;
+  }).reverse();
+  document.getElementById('resCount').textContent=`${filtered.length} Reservation${filtered.length!==1?'s':''}`;
+  const tbody=document.getElementById('resTable');
+  if(!tbody)return;
+  tbody.innerHTML=filtered.length?filtered.map(r=>`
+    <tr>
+      <td style="color:var(--muted);font-size:0.72rem;cursor:pointer;color:var(--gold);" onclick="showDetail('${r.id}')">${r.id}</td>
+      <td style="font-weight:500;cursor:pointer;" onclick="showDetail('${r.id}')">${r.name}</td>
+      <td style="color:var(--muted);">${r.phone}</td>
+      <td style="color:var(--muted);font-size:0.78rem;">${r.email}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${r.time}</td>
+      <td>${r.guests}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td><div class="action-btns">
+        ${r.status==='Pending'?`<button class="action-btn ab-confirm" onclick="updateStatus('${r.id}','Confirmed')">✓ Confirm</button>`:''}
+        ${r.status==='Confirmed'?`<button class="action-btn ab-seated" onclick="updateStatus('${r.id}','Seated')">🍽 Seated</button>`:''}
+        ${r.status!=='Cancelled'&&r.status!=='Seated'?`<button class="action-btn ab-cancel" onclick="updateStatus('${r.id}','Cancelled')">✕ Cancel</button>`:''}
+        <button class="action-btn ab-del" onclick="deleteRes('${r.id}')">🗑</button>
+      </div></td>
+    </tr>`).join(''):`<tr class="empty-row"><td colspan="9">No reservations found</td></tr>`;
+}
+
+// ── TODAY ──
+function renderToday(){
+  const data=getData();
+  const t=today();
+  const todayRes=data.filter(r=>r.date===t);
+  const pending=todayRes.filter(r=>r.status==='Pending').length;
+  const confirmed=todayRes.filter(r=>r.status==='Confirmed').length;
+  const seated=todayRes.filter(r=>r.status==='Seated').length;
+  const totalG=todayRes.reduce((a,r)=>{const m=r.guests.match(/\d+/);return a+(m?parseInt(m[0]):2);},0);
+  const el=document.getElementById('todayStats');
+  if(el)el.innerHTML=`
+    <div class="stat-card"><div class="stat-card-label">Total Bookings</div><div class="stat-card-val gold">${todayRes.length}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Pending</div><div class="stat-card-val orange">${pending}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Confirmed</div><div class="stat-card-val green">${confirmed}</div></div>
+    <div class="stat-card"><div class="stat-card-label">Seated</div><div class="stat-card-val" style="color:var(--blue)">${seated}</div></div>
+  `;
+  const tbody=document.getElementById('todayTable');
+  if(!tbody)return;
+  const sorted=todayRes.sort((a,b)=>a.time.localeCompare(b.time));
+  tbody.innerHTML=sorted.length?sorted.map(r=>`
+    <tr>
+      <td style="font-weight:500;">${r.name}</td>
+      <td>${r.time}</td>
+      <td>${r.guests}</td>
+      <td>${r.phone}</td>
+      <td style="color:var(--muted);font-size:0.78rem;max-width:150px;">${r.notes||'—'}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td><div class="action-btns">
+        ${r.status==='Pending'?`<button class="action-btn ab-confirm" onclick="updateStatus('${r.id}','Confirmed')">✓</button>`:''}
+        ${r.status==='Confirmed'?`<button class="action-btn ab-seated" onclick="updateStatus('${r.id}','Seated')">🍽</button>`:''}
+        ${r.status!=='Cancelled'&&r.status!=='Seated'?`<button class="action-btn ab-cancel" onclick="updateStatus('${r.id}','Cancelled')">✕</button>`:''}
+      </div></td>
+    </tr>`).join(''):`<tr class="empty-row"><td colspan="7">No bookings today</td></tr>`;
+}
+
+// ── DATE FILTER ──
+function populateDateFilter(){
+  const data=getData();
+  const el=document.getElementById('dateFilter');
+  if(!el)return;
+  const dates=[...new Set(data.map(r=>r.date))].sort().reverse();
+  const cur=el.value;
+  el.innerHTML='<option value="">All Dates</option>'+dates.map(d=>`<option value="${d}" ${d===cur?'selected':''}>${fmtDate(d)}</option>`).join('');
+}
+
+// ── ACTIONS ──
+function updateStatus(id,status){
+  const data=getData();
+  const r=data.find(r=>r.id===id);
+  if(r){r.status=status;setData(data);renderAll();showToast(`${r.name} marked as ${status}`);}
+}
+function deleteRes(id){
+  if(!confirm('Delete this reservation?'))return;
+  const data=getData().filter(r=>r.id!==id);
+  setData(data);renderAll();showToast('Reservation deleted.');
+}
+function clearAll(){if(!confirm('Clear ALL reservations? This cannot be undone.'))return;localStorage.removeItem('mohameds_reservations');renderAll();showToast('All reservations cleared.');}
+
+// ── DETAIL MODAL ──
+function showDetail(id){
+  const r=getData().find(r=>r.id===id);
+  if(!r)return;
+  document.getElementById('detailTitle').textContent='Booking · '+r.id;
+  document.getElementById('detailContent').innerHTML=`
+    <div class="detail-row"><span class="dl">Name</span><span class="dv" style="font-weight:600;">${r.name}</span></div>
+    <div class="detail-row"><span class="dl">Phone</span><span class="dv"><a href="tel:${r.phone}" style="color:var(--gold);text-decoration:none;">${r.phone}</a></span></div>
+    <div class="detail-row"><span class="dl">Email</span><span class="dv"><a href="mailto:${r.email}" style="color:var(--gold);text-decoration:none;">${r.email}</a></span></div>
+    <div class="detail-row"><span class="dl">Date</span><span class="dv">${fmtDate(r.date)}</span></div>
+    <div class="detail-row"><span class="dl">Time</span><span class="dv">${r.time}</span></div>
+    <div class="detail-row"><span class="dl">Guests</span><span class="dv">${r.guests}</span></div>
+    <div class="detail-row"><span class="dl">Status</span><span class="dv"><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></span></div>
+    <div class="detail-row"><span class="dl">Booked</span><span class="dv">${new Date(r.createdAt).toLocaleString('en-KE')}</span></div>
+    ${r.notes?`<div class="detail-row"><span class="dl">Notes</span><span class="dv"></span></div><div class="detail-notes">${r.notes}</div>`:''}
+  `;
+  document.getElementById('detailActions').innerHTML=`
+    ${r.status==='Pending'?`<button class="action-btn ab-confirm" onclick="updateStatus('${r.id}','Confirmed');closeDetail()">✓ Confirm</button>`:''}
+    ${r.status==='Confirmed'?`<button class="action-btn ab-seated" onclick="updateStatus('${r.id}','Seated');closeDetail()">🍽 Mark Seated</button>`:''}
+    ${r.status!=='Cancelled'&&r.status!=='Seated'?`<button class="action-btn ab-cancel" onclick="updateStatus('${r.id}','Cancelled');closeDetail()">✕ Cancel</button>`:''}
+    <button class="action-btn ab-del" onclick="deleteRes('${r.id}');closeDetail()">🗑 Delete</button>
+  `;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function closeDetail(){document.getElementById('detailOverlay').classList.remove('open');}
+
+// ── EXPORT CSV ──
+function exportCSV(){
+  const data=getData();
+  if(!data.length){showToast('No data to export.');return;}
+  const headers=['ID','Name','Phone','Email','Date','Time','Guests','Notes','Status','Created At'];
+  const rows=data.map(r=>[r.id,r.name,r.phone,r.email,r.date,r.time,r.guests,`"${(r.notes||'').replace(/"/g,'""')}"`,r.status,r.createdAt]);
+  const csv=[headers,...rows].map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mohameds_reservations.csv';
+  a.click();
+  showToast('CSV exported!');
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Set CSS vars for JS use
+const style=document.documentElement.style;
+</script>
+</body>
+</html>
